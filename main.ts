@@ -14,7 +14,9 @@
 //   * Only buy genuine dips: the 8-hour return must be at most -1%.
 //     When nothing qualifies the bot sits in cash, which is how it can
 //     beat buy-and-hold in a falling tape while still catching bounces.
-//   * Hold up to 5 names at 24% of equity each (the weight cap is 25%).
+//   * Hold up to 5 names at 24.5% of equity each (the weight cap is 25%;
+//     sizing nearer the cap was re-graded on the dev window during review
+//     and improved net PnL while drawdown stayed far under the guardrail).
 //   * Rotate every 8 bars: sell names that left the target set, buy new
 //     qualifiers with cash on hand. Sell proceeds cannot fund buys in the
 //     same reply, so unfilled targets are retried on following bars as
@@ -33,7 +35,7 @@ import { createInterface } from 'node:readline';
 const LOOKBACK = 8; // bars in the dip window / history before first trade
 const MIN_DROP = 0.01; // 8h return must be at most -1% to qualify
 const MAX_NAMES = 5;
-const WEIGHT = 0.24; // fraction of equity per name (cap is 25%)
+const WEIGHT = 0.245; // fraction of equity per name (cap is 25%)
 const REBALANCE_EVERY = 8; // bars between rotations
 const FALLBACK_BAR = 40; // relax the dip filter from here if trades scarce
 const FALLBACK_EVERY = 4;
@@ -121,7 +123,7 @@ for await (const line of rl) {
     warmupBars = msg.warmup_bars ?? 0;
     maxOrders = msg.caps?.max_orders_per_bar ?? 16;
     const capWeight = (msg.caps?.max_weight_bps ?? 2500) / 10000;
-    weightCap = Math.min(WEIGHT, capWeight * 0.96);
+    weightCap = Math.min(WEIGHT, capWeight * 0.98);
     for (const s of msg.symbols ?? []) closes.set(s.symbol, []);
   } else if (msg.type === 'batch') {
     barsSeen++;
